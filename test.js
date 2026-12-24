@@ -1,0 +1,12 @@
+const check = require('./check')
+const assert = require('node:assert/strict')
+const cue = '1\r\n00:00:00,000 --> 00:00:02,000\r\n'
+assert.deepEqual(check('\uFEFF'+cue+'กี้'.repeat(42)),[])
+assert.match(check(cue+'กี้'.repeat(43))[0],/42/)
+assert.match(check(cue+'่า')[0],/พยัญชนะ/)
+assert.match(check(cue)[0],/ข้อความ/)
+assert.match(check(cue.replace('02,','00,')+'A')[0],/สิ้นสุด/)
+assert.match(check(cue.replace('02,','60,')+'A')[0],/รูปแบบ/)
+assert.match(check(require('fs').readFileSync('example.srt','utf8'))[0],/ทับ/)
+assert.match(check('')[0],/ว่าง/)
+console.log('8 checks passed')
